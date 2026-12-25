@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://stevechou168.github.io/super-volume-up/sitemap.xml
