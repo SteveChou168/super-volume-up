@@ -50,7 +50,7 @@ async function play(track) {
 }
 function stop() { S.on = false; ask++; if (source) { source.stop(); source = null; } buttons(); }
 function buttons() {
-  $('#sound').textContent = D.sound[S.on ? 1 : 0]; $('#sound').setAttribute('aria-pressed', S.on);
+  $('#sound').innerHTML = D.sound[S.on ? 1 : 0].replace(/^♪ (.*)$/, '<i>♪</i> <span>$1</span>'); $('#sound').setAttribute('aria-pressed', S.on);
   $$('[data-track]').forEach((b) => b.setAttribute('aria-pressed', S.on && b.dataset.track === S.track));
 }
 $('#sound').onclick = () => (S.on ? stop() : play(S.track));
@@ -207,13 +207,15 @@ $('#model').addEventListener('input', async (e) => {
   const q = plain($('#model').value), words = q.split(' ').filter(Boolean), tight = q.replaceAll(' ', '');
   if (!q) { $('#found').textContent = ''; return; }
   const hits = rows.filter((_, i) => words.every((w) => names[i].includes(w)) || (tight.length > 2 && names[i].replaceAll(' ', '').includes(tight))).sort((a, b) => a[0].length - b[0].length);
-  $('#found').textContent = hits.length ? fill(D.ear.count, { n: hits.length }) + (hits.length > MANY ? (document.documentElement.lang === 'en' ? ', ' : '，') + fill(D.ear.first, { m: MANY }) : '') : D.ear.none;
+  $('#found').textContent = hits.length ? fill(D.ear.count, { n: hits.length }) + (hits.length > MANY ? D.comma + fill(D.ear.first, { m: MANY }) : '') : D.ear.none;
   if (!hits.length) return;
   $('#models').replaceChildren(...hits.slice(0, MANY).map((row) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = row[0]; b.onclick = () => pick(b, row); return b; }));
   pick($('#models button'), hits[0]);
 });
 
 /* ---- page ---- */
-$('.menu').addEventListener('click', (e) => { if (e.target.closest('a')) $('.menu').open = false; });
+const folds = [...document.querySelectorAll('.menu, .langs')];
+document.addEventListener('click', (e) => folds.forEach((d) => { if (d.open && (!d.contains(e.target) || e.target.closest('a'))) d.open = false; }));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') folds.forEach((d) => { d.open = false; }); });
 new IntersectionObserver(([e]) => $('.dock').classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0)).observe($('#take'));
 buttons(); showKnobs(); curve(D.first); turn(2);
